@@ -20,17 +20,21 @@ pipeline {
 
         stage('Build') {
             steps {
-                bat 'mvn -B clean package -DskipTests'
+                dir('notes-backend') {
+                    bat 'mvn -B clean package -DskipTests'
+                }
             }
         }
 
         stage('Test') {
             steps {
-                bat 'mvn -B test'
+                dir('notes-backend') {
+                    bat 'mvn -B test'
+                }
             }
             post {
                 always {
-                    junit 'target/surefire-reports/*.xml'
+                    junit 'notes-backend/target/surefire-reports/*.xml'
                 }
             }
         }
