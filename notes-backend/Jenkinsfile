@@ -46,9 +46,6 @@ pipeline {
        }
 
         stage('Deploy to Render') {
-            when {
-                branch 'main'
-            }
             steps {
                 withCredentials([string(
                     credentialsId: 'render-deploy-hook',
