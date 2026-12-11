@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NovaNotes — Cosmic Glass Notes Workspace</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Ambient Background Layers -->
+  <div class="aurora-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+  <div class="cosmic-grid" aria-hidden="true"></div>
+  <div id="cursorSpotlight" aria-hidden="true"></div>
+
+  <!-- Main Workspace -->
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2L15.09 8.26L22 9.27L17 14.14L18.18 21.02L12 17.77L5.82 21.02L7 14.14L2 9.27L8.91 8.26L12 2Z" />
+          </svg>
+        </div>
+        <div>
+          <h1>NovaNotes</h1>
+          <span class="subtitle">Cosmic Glass Workspace</span>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div id="connBadge" class="conn-badge checking" title="Backend Connection Status">
+          <span class="pulse-dot"></span>
+          <span id="connText">Connecting...</span>
+        </div>
+        <button id="openModalBtn" class="btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>New Note</span>
+          <kbd class="kbd-hint">N</kbd>
+        </button>
+      </div>
+    </header>
+
+    <!-- Controls Bar: Search & Filters -->
+    <section class="controls-bar" aria-label="Search and filter notes">
+      <div class="search-box">
+        <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input type="search" id="searchInput" placeholder="Search notes by title or content..." autocomplete="off" />
+        <button id="clearSearchBtn" class="clear-btn hidden" aria-label="Clear search">&times;</button>
+      </div>
+
+      <div class="filter-pills" role="tablist">
+        <button class="pill active" data-filter="all">All <span id="countAll" class="pill-count">0</span></button>
+        <button class="pill" data-filter="pinned">Pinned <span id="countPinned" class="pill-count">0</span></button>
+        <button class="pill tag-pill" data-filter="cyan"><span class="dot cyan"></span>Idea</button>
+        <button class="pill tag-pill" data-filter="violet"><span class="dot violet"></span>Work</button>
+        <button class="pill tag-pill" data-filter="emerald"><span class="dot emerald"></span>Personal</button>
+        <button class="pill tag-pill" data-filter="amber"><span class="dot amber"></span>Urgent</button>
+      </div>
+    </section>
+
+    <!-- Status / Wake-up Banner -->
+    <div id="statusBanner" class="status-banner hidden" role="status"></div>
+
+    <!-- Notes Grid -->
+    <main id="notesGrid" class="notes-grid" aria-live="polite"></main>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state hidden">
+      <div class="empty-orb">
+        <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+          <polyline points="14 2 14 8 20 8"></polyline>
+          <line x1="12" y1="18" x2="12" y2="12"></line>
+          <line x1="9" y1="15" x2="15" y2="15"></line>
+        </svg>
+      </div>
+      <h2 id="emptyTitle">Your cosmic canvas is empty</h2>
+      <p id="emptyDesc">Capture your thoughts, code snippets, or tasks in floating glass cards.</p>
+      <button id="emptyAddBtn" class="btn-primary">Create First Note</button>
+    </div>
+  </div>
+
+  <!-- Mobile Floating Action Button -->
+  <button id="mobileFab" class="mobile-fab" aria-label="Create new note">
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+      <line x1="12" y1="5" x2="12" y2="19"></line>
+      <line x1="5" y1="12" x2="19" y2="12"></line>
+    </svg>
+  </button>
+
+  <!-- Create / Edit Note Modal -->
+  <div id="noteModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle">Create New Note</h2>
+        <button id="closeModalBtn" class="icon-btn" aria-label="Close modal">&times;</button>
+      </div>
+
+      <form id="noteForm">
+        <div class="field-group">
+          <label for="noteTitle">Title</label>
+          <input type="text" id="noteTitle" placeholder="Give your note a clear title..." maxlength="100" required />
+        </div>
+
+        <div class="field-group">
+          <label for="noteContent">Content</label>
+          <textarea id="noteContent" rows="5" placeholder="Write your thoughts, notes, or details..." maxlength="2000"></textarea>
+          <div class="char-counter"><span id="charCount">0</span> / 2000</div>
+        </div>
+
+        <div class="modal-meta-row">
+          <div class="tag-selector">
+            <span class="meta-label">Accent Tag:</span>
+            <button type="button" class="color-swatch active" data-tag="cyan" title="Idea (Cyan)"></button>
+            <button type="button" class="color-swatch" data-tag="violet" title="Work (Violet)"></button>
+            <button type="button" class="color-swatch" data-tag="emerald" title="Personal (Emerald)"></button>
+            <button type="button" class="color-swatch" data-tag="amber" title="Urgent (Amber)"></button>
+          </div>
+
+          <label class="pin-toggle">
+            <input type="checkbox" id="notePinned" />
+            <span class="pin-box">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 17v5"></path>
+                <path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"></path>
+              </svg>
+              Pin to top
+            </span>
+          </label>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn-ghost">Cancel</button>
+          <button type="submit" id="saveNoteBtn" class="btn-primary">Save Note</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastContainer" class="toast-container" aria-live="assertive"></div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
