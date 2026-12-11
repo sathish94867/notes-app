@@ -1,13 +1,14 @@
+
 pipeline {
     agent any
 
     tools {
-        maven 'Maven3'   // Manage Jenkins > Tools la intha name la add pannanum
-        jdk   'JDK17'    // same, JDK17
+        maven 'Maven3'
+        jdk 'JDK17'
     }
 
     triggers {
-        pollSCM('H/2 * * * *')   // webhook illana, every 2 min GitHub check pannum
+        pollSCM('H/2 * * * *')
     }
 
     stages {
@@ -19,13 +20,13 @@ pipeline {
 
         stage('Build') {
             steps {
-                sh 'mvn -B clean package -DskipTests'
+                bat 'mvn -B clean package -DskipTests'
             }
         }
 
         stage('Test') {
             steps {
-                sh 'mvn -B test'
+                bat 'mvn -B test'
             }
             post {
                 always {
@@ -39,16 +40,22 @@ pipeline {
                 branch 'main'
             }
             steps {
-                // Jenkins credential: Secret text, ID = render-deploy-hook
-                withCredentials([string(credentialsId: 'render-deploy-hook', variable: 'HOOK_URL')]) {
-                    sh 'curl -fsS -X POST "$HOOK_URL"'
+                withCredentials([string(
+                    credentialsId: 'render-deploy-hook',
+                    variable: 'HOOK_URL'
+                )]) {
+                    bat 'curl.exe -fsS -X POST "%HOOK_URL%"'
                 }
             }
         }
     }
 
     post {
-        success { echo 'Pipeline success, Render deploy triggered.' }
-        failure { echo 'Pipeline failed, console output paaru.' }
+        success {
+            echo 'Pipeline success, Render deploy triggered.'
+        }
+        failure {
+            echo 'Pipeline failed, console output paaru.'
+        }
     }
 }
